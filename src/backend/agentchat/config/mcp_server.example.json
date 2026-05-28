@@ -1,0 +1,31 @@
+[
+  {
+    "server_name": "Example MCP Server",
+    "url": "https://example.com/mcp/sse",
+    "type": "sse",
+    "config": {},
+    "params": {},
+    "config_enabled": false,
+    "logo_url": "https://example.com/icons/mcp/example.png"
+  },
+  {
+    "server_name": "Example Feishu Server",
+    "url": "http://127.0.0.1:8000/sse",
+    "type": "sse",
+    "config": [
+      {
+        "label": "APP_ID",
+        "key": "app_id",
+        "value": "example-app-id"
+      },
+      {
+        "label": "APP_SECRET",
+        "key": "app_secret",
+        "value": "example-app-secret"
+      }
+    ],
+    "params": {},
+    "config_enabled": true,
+    "logo_url": "https://example.com/icons/mcp/feishu.png"
+  }
+]

@@ -1,0 +1,111 @@
+# Copy this file to config.yaml and replace the example values with your local secrets.
+
+server:
+  host: "127.0.0.1"
+  port: 7860
+  project_name: "OmniChat"
+  version: "2.4.0"
+
+mysql:
+  endpoint: "mysql+pymysql://agentchat_user:example-db-password@127.0.0.1:3306/agentchat"
+  async_endpoint: "mysql+aiomysql://agentchat_user:example-db-password@127.0.0.1:3306/agentchat"
+
+redis:
+  endpoint: "redis://localhost:6379"
+
+multi_models:
+  conversation_model:
+    api_key: "example-dashscope-api-key"
+    base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    model_name: "qwen3.5-plus"
+  tool_call_model:
+    api_key: "example-dashscope-api-key"
+    base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    model_name: "qwen3.5-plus"
+  reasoning_model:
+    api_key: "example-dashscope-api-key"
+    base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    model_name: "qwen3.5-plus"
+  text2image:
+    api_key: "example-dashscope-api-key"
+    base_url: "https://dashscope.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis"
+    model_name: "wanx2.0-t2i-turbo"
+  qwen_vl:
+    api_key: "example-dashscope-api-key"
+    base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    model_name: "qwen-vl-plus"
+  embedding:
+    api_key: "example-dashscope-api-key"
+    base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    model_name: "text-embedding-v3"
+  rerank:
+    api_key: "example-dashscope-api-key"
+    base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    model_name: "qwen-vl-rerank"
+
+tools:
+  weather:
+    api_key: "example-amap-api-key"
+    endpoint: "https://restapi.amap.com/v3/weather/weatherInfo?parameters"
+  tavily:
+    api_key: "example-tavily-api-key"
+  google:
+    api_key: "example-serpapi-api-key"
+  delivery:
+    api_key: "example-aliyun-market-api-key"
+    endpoint: "https://qyexpress.market.alicloudapi.com/composite/queryexpress"
+  bocha:
+    api_key: "example-bocha-api-key"
+    endpoint: "https://api.bochaai.com/v1/web-search"
+
+rag:
+  enable_summary: false
+  enable_elasticsearch: false
+  retrival:
+    top_k: 5
+    min_score: 0.2
+  split:
+    chunk_size: 500
+    overlap_size: 100
+  elasticsearch:
+    hosts: "http://127.0.0.1:9200"
+  vector_db:
+    host: "127.0.0.1"
+    port: "19530"
+    mode: "chroma"
+
+storage:
+  mode: "minio"
+  oss:
+    access_key_id: "example-oss-access-key-id"
+    access_key_secret: "example-oss-access-key-secret"
+    endpoint: "oss-cn-beijing.aliyuncs.com"
+    bucket_name: "agentchat"
+    base_url: "https://example-bucket.oss-cn-beijing.aliyuncs.com"
+  minio:
+    access_key_id: "example-minio-access-key-id"
+    access_key_secret: "example-minio-access-key-secret"
+    endpoint: "127.0.0.1:9000"
+    bucket_name: "agentchat"
+    base_url: "http://127.0.0.1:9000/agentchat"
+
+default_config:
+  mcp_logo_url: "https://example.com/icons/mcp/mcp.png"
+  tool_logo_url: "https://example.com/icons/tools/default.png"
+  agent_logo_url: "https://example.com/icons/tools/bot.png"
+  mars_daily_url: "https://news.aibase.com/zh/news"
+  memory_collection_name: "memory"
+
+wechat_config:
+  token: "example-wechat-token"
+  app_id: "example-wechat-app-id"
+  secret: "example-wechat-secret"
+
+langfuse:
+  trace_name: "agentchat"
+  host: "https://cloud.langfuse.com"
+  public_key: "example-langfuse-public-key"
+  secret_key: "example-langfuse-secret-key"
+  user_id: "example-user-id"
+
+whitelist_paths: ["/api/v1/login"]
