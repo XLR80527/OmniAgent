@@ -7,6 +7,16 @@ __pycache__/
 venv/
 env/
 omniagent-env/
+*.egg-info/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# macOS
+.DS_Store
 
 # Editors
 .idea/
@@ -35,3 +45,15 @@ node_modules/
 src/frontend/node_modules/
 src/frontend/dist/
 *.tsbuildinfo
+src/frontend/auto-imports.d.ts
+src/frontend/components.d.ts
+
+# Build output
+dist/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Temp files
+*.bak
+*.tmp

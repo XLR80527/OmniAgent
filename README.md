@@ -1,218 +1,150 @@
-## 什么是 OmniAgent？
+# 🚀 OmniAgent Quick Start Guide
 
-OmniAgent 是一个面向工程实践的AI系统项目，它不仅仅是一个聊天工具，而是一个完整的AI能力整合平台。
+This guide walks through setting up OmniAgent from a fresh clone — infrastructure, dependencies, and launch.
 
-<div align="center">
-<img src="./imgs/omniagent.png" width="600"/>
-</div>
+---
 
+## 📋 Prerequisites
 
+You must have these installed **before** running setup:
 
-可以把它理解为：
+| Tool | Version | Check |
+|------|---------|-------|
+| **Docker Desktop** | Latest | `docker --version` |
+| **Python** | 3.11+ | `python --version` |
+| **Node.js + npm** | 18+ | `node --version` |
 
-> **一个集成了大模型能力、Agent机制、知识检索、工具调用和前后端系统的完整AI工程模板**
+---
 
-它最大的特点在于：**技术栈非常全面，几乎覆盖当前主流AI工程体系**。
+## ⚡ Quick Setup (One Command)
 
+From the project root, run:
 
+```powershell
+.\scripts\setup.ps1
+```
 
-在后端层面，它融合了：
+This script will automatically:
+1. ✅ Check that Docker, Python, and Node.js are installed
+2. ✅ Start Docker containers: **MySQL**, **Redis**, **MinIO**
+3. ✅ Create `config.yaml` from `config.example.yaml` (with Docker credentials pre-filled)
+4. ✅ Install Python dependencies (`pip install -r requirements.txt`)
+5. ✅ Install Node.js dependencies (`npm install` in `src/frontend/`)
 
-- 基于 **FastAPI** 的高性能服务架构  
-- 基于 **LangChain** 的Agent与流程编排  
-- 多模型接入（支持主流大模型生态）  
-- **RAG检索增强生成系统**  
-- **Tool Calling 工具调用机制**  
-- **MCP协议（模型上下文扩展能力）**  
-- Redis / MySQL 等工程级数据管理  
+---
 
-在前端层面，它提供了：
+## 🔑 Configure API Key (Required)
 
-- 基于 **Vue3 + TypeScript** 的现代化界面  
-- 实时流式对话体验  
-- Agent配置与管理界面  
-- 知识库与工具的可视化操作  
+After setup, edit `src/backend/agentchat/config.yaml` and replace the placeholder API key:
 
-在AI能力层面，它实现了：
+```yaml
+multi_models:
+  conversation_model:
+    api_key: "sk-your-real-dashscope-key"   # ← Replace this
+    base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1" #替换成自己的阿里云base url
+```
 
-- 多Agent协作  
-- 自动任务拆解与规划  
-- 工具链执行能力  
-- 语义检索与知识增强  
-- Prompt + Skill 机制  
+Get your key from: **[dashscope.console.aliyun.com](https://dashscope.console.aliyun.com)**
 
-## 项目亮点
+All model entries under `multi_models` can share the same API key.
 
-<img src="./imgs/主页.png"/>
+---
 
-OminiAgent包含以下核心能力：
+## 🟢 Start the Application
 
-<h4>1. 智能 Agent 协作与编排</h4>
+```powershell
+python scripts/start.py
+```
 
-- **多智能体协同** (Multi-Agent Collaboration)：支持任务自动分解与跨 Agent 分工，通过任务流程图实时可视化推理决策路径，实现复杂问题的自动化闭环。
-- **智能任务规划**：具备实时的任务规划能力，能够根据用户意图动态生成执行计划，并在工作区与应用中心间无缝切换执行上下文。
+This will:
+1. 🧹 Auto-clean port `7860` if a previous instance is still running
+2. 🚀 Start the **backend** (FastAPI + Uvicorn) on `http://127.0.0.1:7860`
+3. 🚀 Start the **frontend** (Vite + Vue) on `http://localhost:8090`
 
-<h4>2. 增强型 RAG 知识库系统</h4>
+---
 
-- **全格式文档解析引擎**：内置基于物理布局感知的解析模块，支持 PDF、Docx、Markdown 等多格式智能分块（Chunking），确保语义完整性。
-- **混合检索与重排序**：集成向量数据库（ChromaDB/Milvus）与全文本搜索，支持语义检索与关键词检索的协同优化，提升知识调用的召回精度。
+## 🛑 Stop the Application
 
-<h4>3. 插件化工具与 MCP 生态</h4>
+Press **`Ctrl + C`** in the terminal — both services will shut down gracefully.
 
-- **MCP 服务器深度集成**：原生支持 Model Context Protocol，允许用户动态上传并挂载自定义 MCP 服务，扩展模型对外部环境的感知与操作边界。
-- **自定义 Skill 与工具链**：支持通过 OpenAPI/Swagger 上传构建自定义工具，并通过 "Skill" 机制实现 Prompt 的渐进式加载，按需教导模型处理特定业务逻辑。 
+---
 
-<h4>4. 高可用模型路由与工程化</h4>
+## 🗄️ Infrastructure Management
 
-- **多模型统一调度**：兼容 OpenAI、DeepSeek、通义千问等主流大模型协议，支持流式响应（SSE）与多轮对话状态管理。
-- **国产化与私有化适配**：支持 MiniO 本地对象存储，满足企业级私有化部署的合规需求。 
+```powershell
+# Stop Docker containers (data is preserved in volumes)
+docker compose down
 
-<h4>5. 自动化数据入库 ETL Pipeline</h4>
+# Restart Docker containers
+docker compose up -d
 
-- **结构化入库流程**：涵盖数据抓取、语义增强、向量化到写入数据库的全链路管道，支持针对不同垂直领域的知识库灵活配置。
-- **可视化监控与看板**：提供精细化数据看板，实时追踪各 Agent、模型的调用频率、Token 消耗及响应耗时，实现运营成本的可视化。  
+# View container logs
+docker compose logs -f
 
-<h4>6. 现代化的交互与管理界面</h4>
+# Completely reset (WARNING: deletes all database data!)
+docker compose down -v
+```
 
-- **响应式工作区**：基于 Vue 3.4 + Element Plus 打造的现代化 UI，支持多对话管理、深度思考面板可视化，以及沉浸式的工作流编辑体验。
-- **全栈权限与安全控制**：内置基于 JWT 的安全认证体系，提供细粒度的用户权限管理与系统参数热配置。   
+---
 
+## 📁 Project Structure
 
-## OmniAgent 核心设计
+```
+OmniAgent/
+├── docker-compose.yml          # Infrastructure: MySQL, Redis, MinIO
+├── requirements.txt            # Python dependencies
+├── scripts/
+│   ├── setup.ps1               # One-click initial setup
+│   ├── start.py                # Start backend + frontend
+│   └── README.md               # This file
+└── src/
+    ├── backend/
+    │   └── agentchat/
+    │       ├── config.example.yaml   # Template config (committed)
+    │       ├── config.yaml           # Your config (gitignored)
+    │       ├── config/
+    │       │   ├── mcp_server.example.json  # Template (committed)
+    │       │   └── mcp_server.json          # Your MCP config (gitignored)
+    │       └── mcp_servers/         # Built-in MCP server examples
+    │           ├── arxiv/
+    │           ├── lark_mcp/
+    │           └── weather/
+    └── frontend/
+```
 
-OmniAgent的核心价值在于其清晰的系统架构和完整的执行流程，这也是它区别于普通项目的关键。
+---
 
-### 技术架构设计
+## 🔧 Optional: Add MCP Servers
 
-<img src="./imgs/OmniAgent架构图.png" height="800" />
+The project includes 3 built-in MCP server examples. To use one:
 
-整个系统采用分层设计思想，将复杂系统拆解为多个独立模块：
+```bash
+# Example: Start the arXiv MCP server
+cd src/backend/agentchat/mcp_servers/arxiv
+python mcp_arxiv.py --transport sse --port 8002
+```
 
-- **用户层**：负责交互（Web界面 / 对话系统）
-- **对话层**：处理上下文、历史记录、流式输出
-- **Agent决策层**：负责任务拆解与执行规划
-- **能力层**：
-  - RAG（知识检索）
-  - Tools（工具调用）
-  - MCP（扩展能力）
-- **模型层**：大语言模型与Embedding模型
-- **数据层**：数据库、缓存、向量数据库
+Then add an entry to `src/backend/agentchat/config/mcp_server.json` and restart.
 
-这种架构的优势在于：
+---
 
-- **高可扩展性**：每一层都可以独立替换或增强  
-- **强解耦**：功能之间不会强绑定  
-- **工程友好**：适合团队开发与演进  
+## ❗ Troubleshooting
 
+| Problem | Fix |
+|---------|-----|
+| `port 7860 already in use` | `start.py` now auto-cleans; if still stuck, restart your terminal |
+| `401 Unauthorized` from DashScope | Your API key in `config.yaml` is invalid or expired |
+| MySQL connection refused | Run `docker compose up -d` to start containers |
+| `vite: command not found` | Run `npm install` in `src/frontend/` |
+| Docker containers not healthy | Run `docker compose ps` to check status |
 
-### 核心执行流程
 
-当用户输入一个问题时，系统并不是简单地调用模型，而是会经过一系列智能处理流程：
-<img  src="./imgs/核心执行流程.png" />
+---
 
-首先，系统会对输入进行理解，判断用户的真实意图，例如是否需要查询知识库、调用工具，或者进行复杂任务。
+## ❓ 常见问题
 
-接下来进入Agent决策阶段，系统会自动拆解任务，例如：
+**Q: 提示 `npm` 不是内部或外部命令？**
+A: 请检查是否安装了 Node.js，并将其添加到了系统环境变量中。
 
-- 查询信息  
-- 调用API  
-- 组合结果  
-
-如果涉及工具调用，则会进入多轮执行流程：
-
-- 工具A → 工具B → 工具C（逐步依赖执行）
-
-如果涉及知识增强，则会触发RAG流程：
-
-- 检索相关内容  
-- 拼接上下文  
-- 提供给模型生成更准确结果  
-
-最后，由模型生成最终回答并返回给用户。
-
-整个过程形成一个闭环：
-
-> **输入 → 理解 → 规划 → 执行 → 增强 → 输出**
-
-<img  src="./imgs/RAG处理流程.png" />
-
-
-## 界面预览
-
-<div align="center">
-
-### OmniAgent平台登录页
-*安全便捷的用户认证系统*
-<img  src="./imgs/登录界面.png" />
-
-### OmniAgent平台首页
-*简洁现代的主界面，提供直观的功能导航*
-<img  src="./imgs/主页.png" />
-
-### 智能规划模式
-*实时的任务流程图，更加直观的感受*
-<img  src="./imgs/智能规划模式.png" />
-
-### MCP服务器集成
-*支持Model Context Protocol，可上传自定义MCP服务*
-
-<img  src="./imgs/mcp_server.png" />
-
-### 知识库管理系统
-*智能知识管理，为Agent提供丰富的外部知识支持*
-
-<img  src="./imgs/知识库.png" />
-
-### 文档解析引擎
-*支持PDF、Markdown、Docx、Txt等多种格式的智能解析*
-
-<img  src="./imgs/文档解析.png" />
-
-
-### Skill 管理中心
-*能够管理所有已上传的Skill，包括查看、删除、更新等操作*
-
-<img  src="./imgs/skill.png" />
-
-### 智能体管理页面
-*强大的Agent配置和管理中心*
-
-<img  src="./imgs/创建智能体.png" />
-
-### 智能Agent功能演示
-
-#### 天气查询Agent
-*实时天气信息查询和预报*
-
-<img  src="./imgs/聊天界面示例.png" />
-
-
-### 工具管理中心
-*丰富的内置工具集，支持用户自定义上传工具*
-
-<img  src="./imgs/工具管理.png" />
-
-
-### AI模型管理
-*多模型支持，灵活配置不同AI服务*
-
-<img  src="./imgs/模型管理.png" />
-
-### 数据看板
-*能够根据Agent、模型、时间范围进行筛选调用次数和Token使用量* 
-<img  src="./imgs/数据看板.png" />    
-
-</div>
-
-
-## 项目质量
-
-相比很多展示型开源项目，OmniAgent更接近真实工程环境。
-
-首先，在工程结构上，它具备清晰的模块划分，例如API层、服务层、工具层、数据层等，符合实际开发规范。
-
-其次，在功能设计上，它不仅仅实现单点能力，而是构建了完整系统，包括多Agent协作机制、工具链执行逻辑、知识库与RAG系统  
-
-此外，在扩展性方面，它支持自定义工具接入、多模型扩展、新Agent能力添加  
-
-同时，项目还具备工程级能力，包括Redis缓存机制、向量数据库支持、异步任务处理  
+**Q: 依赖安装失败？**
+A: 请检查根目录下是否存在 `requestment.txt` 文件，且内容格式正确。

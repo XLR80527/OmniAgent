@@ -2,9 +2,9 @@ import json
 import httpx
 from loguru import logger
 from sqlalchemy import text
-from sqlmodel import SQLModel
+from sqlmodel import SQLModel, select
 
-from agentchat.database import engine, SystemUser, ensure_mysql_database, AgentTable, ToolTable
+from agentchat.database import engine, SystemUser, ensure_mysql_database, AgentTable, ToolTable, LLMTable
 from agentchat.api.services.agent import AgentService
 from agentchat.api.services.llm import LLMService
 from agentchat.api.services.tool import ToolService
@@ -50,8 +50,52 @@ async def init_default_agent():
             logger.success("Default agents initialized successfully")
         else:
             logger.info("Default agents already initialized")
+            # 每次启动时从 config.yaml 同步 LLM 配置到数据库
+            await sync_llm_from_config()
     except Exception as err:
         logger.error(f"Failed to initialize default agents: {err}")
+
+
+async def sync_llm_from_config():
+    """每次启动时将 config.yaml 中的 api_key / base_url / model 同步到系统 LLM 数据库记录"""
+    try:
+        from agentchat.database.session import session_getter
+
+        config_api_key = app_settings.multi_models.conversation_model.api_key
+        config_base_url = app_settings.multi_models.conversation_model.base_url
+        config_model = app_settings.multi_models.conversation_model.model_name
+        config_provider = get_provider_from_model(config_model)
+
+        with session_getter() as session:
+            system_llms = session.exec(
+                select(LLMTable).where(LLMTable.user_id == SystemUser)
+            ).all()
+
+            for llm in system_llms:
+                needs_update = False
+                if llm.base_url != config_base_url:
+                    llm.base_url = config_base_url
+                    needs_update = True
+                if llm.api_key != config_api_key:
+                    llm.api_key = config_api_key
+                    needs_update = True
+                if llm.model != config_model:
+                    llm.model = config_model
+                    needs_update = True
+                if llm.provider != config_provider:
+                    llm.provider = config_provider
+                    needs_update = True
+
+                if needs_update:
+                    session.add(llm)
+                    logger.info(
+                        f"Synced LLM [{llm.llm_id}] from config.yaml: "
+                        f"model={config_model}, base_url={config_base_url}"
+                    )
+
+            session.commit()
+    except Exception as err:
+        logger.error(f"Failed to sync LLM config from config.yaml: {err}")
 
 
 async def update_system_mcp_server():
